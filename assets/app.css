@@ -568,6 +568,22 @@ a:active {
 #stop-popover header h1 {
   cursor: pointer;
 }
+.route-view-switcher {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.8em;
+  padding: 0.5em;
+  font: inherit;
+  font-size: 0.85em;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 0.5em;
+  text-overflow: ellipsis;
+}
+.route-view-switcher option {
+  color: initial;
+}
 #stop-popover h2,
 #between-popover h2,
 #service-popover h2 {

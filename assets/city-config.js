@@ -26,6 +26,7 @@ export const AVAILABLE_CITIES = [
   'ahmedabad',
   'indore',
   'rajkot',
+  'tricity',
   'railways',
   'greyhound',
   'nyc',
@@ -302,6 +303,42 @@ export const CITY_CONFIGS = {
         minZoom: 9,
       },
     },
+  },
+  tricity: {
+    city: {
+      name: 'Chandigarh Tricity',
+      code: 'tricity',
+      flag: '🇮🇳',
+      bounds: {
+        lowerLat: 30.57,
+        upperLat: 30.89,
+        lowerLong: 76.57,
+        upperLong: 76.91,
+        minZoom: 9,
+      },
+    },
+    liveArrivals: {
+      enabled: true,
+      apiPath: '/api/tricity/arrivals',
+    },
+    liveVehicles: {
+      enabled: true,
+      apiPath: '/api/tricity/vehicles',
+    },
+    stopRoutes: {
+      enabled: true,
+      apiPath: '/api/tricity/stop-routes',
+    },
+    stopVehicles: {
+      enabled: true,
+      apiPath: '/api/tricity/stop-vehicles',
+    },
+    vehicleLookup: {
+      enabled: true,
+      apiPath: '/api/tricity/vehicle',
+    },
+    maxArrivalTime: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
+    disableStopID: true,
   },
   railways: {
     city: {
