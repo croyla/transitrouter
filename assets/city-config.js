@@ -26,7 +26,7 @@ export const AVAILABLE_CITIES = [
   'ahmedabad',
   'indore',
   'rajkot',
-  'tricity',
+  'chandigarh',
   'railways',
   'greyhound',
   'nyc',
@@ -304,10 +304,10 @@ export const CITY_CONFIGS = {
       },
     },
   },
-  tricity: {
+  chandigarh: {
     city: {
-      name: 'Chandigarh Tricity',
-      code: 'tricity',
+      name: 'Chandigarh',
+      code: 'chandigarh',
       flag: '🇮🇳',
       bounds: {
         lowerLat: 30.57,
@@ -319,23 +319,23 @@ export const CITY_CONFIGS = {
     },
     liveArrivals: {
       enabled: true,
-      apiPath: '/api/tricity/arrivals',
+      apiPath: '/api/chandigarh/arrivals',
     },
     liveVehicles: {
       enabled: true,
-      apiPath: '/api/tricity/vehicles',
+      apiPath: '/api/chandigarh/vehicles',
     },
     stopRoutes: {
       enabled: true,
-      apiPath: '/api/tricity/stop-routes',
+      apiPath: '/api/chandigarh/stop-routes',
     },
     stopVehicles: {
       enabled: true,
-      apiPath: '/api/tricity/stop-vehicles',
+      apiPath: '/api/chandigarh/stop-vehicles',
     },
     vehicleLookup: {
       enabled: true,
-      apiPath: '/api/tricity/vehicle',
+      apiPath: '/api/chandigarh/vehicle',
     },
     maxArrivalTime: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
     disableStopID: true,

@@ -10,7 +10,7 @@ import polars as pl
 
 # Repo root is three levels up from data/tricity/utils.py
 _REPO_ROOT = Path(__file__).parent.parent.parent
-_JS_OUTPUT_PATH = _REPO_ROOT / 'functions' / 'api' / 'tricity' / 'tricity-route-mapping.js'
+_JS_OUTPUT_PATH = _REPO_ROOT / 'functions' / 'api' / 'tricity' / 'chandigarh-route-mapping.js'
 
 
 def generate_mapping(gtfs_data: Dict[str, pl.DataFrame], output_dir: str) -> None:

@@ -2,11 +2,11 @@
  * Cloudflare Pages Function for Chandigarh Tricity (CTU) Live Arrival Data
  * Endpoint: /api/tricity/arrivals?stationid=c22
  *
- * Data comes from the reclaim.city GTFS-RT feed only (see tricity-rt.js);
+ * Data comes from the reclaim.city GTFS-RT feed only (see chandigarh-tricity-rt.js);
  * there is no fallback source.
  */
-import { fetchGtfsRtFeed, buildVehicleLocationLookup } from './tricity-rt.js';
-import { convertTripUpdatesToServices } from './tricity-arrivals.js';
+import { fetchGtfsRtFeed, buildVehicleLocationLookup } from './chandigarh-tricity-rt.js';
+import { convertTripUpdatesToServices } from './chandigarh-arrivals.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',

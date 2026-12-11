@@ -13,7 +13,7 @@
  *  - If CTU's tracker stops, the last good feed stays up, so old positions
  *    and a stale feed are dropped here.
  */
-import ROUTE_MAPPING from './tricity-route-mapping.js';
+import ROUTE_MAPPING from './chandigarh-route-mapping.js';
 
 const BASE_URL = 'https://maps.reclaim.city/tricity/rt';
 const MAX_AGE_SEC = 15 * 60;

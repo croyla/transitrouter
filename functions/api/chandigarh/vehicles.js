@@ -2,11 +2,11 @@
  * Cloudflare Pages Function for Chandigarh Tricity (CTU) Live Vehicle Tracking
  * Endpoint: /api/tricity/vehicles?routetext=35A  (or ?routeid=r35A)
  *
- * Data comes from the reclaim.city GTFS-RT feed only (see tricity-rt.js);
+ * Data comes from the reclaim.city GTFS-RT feed only (see chandigarh-tricity-rt.js);
  * there is no fallback source.
  */
 import { occupancyToLoad } from '../vehicle.js';
-import { fetchGtfsRtFeed, matchesRouteId, resolveRouteNo } from './tricity-rt.js';
+import { fetchGtfsRtFeed, matchesRouteId, resolveRouteNo } from './chandigarh-tricity-rt.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -92,7 +92,7 @@ export async function onRequest(context) {
 /** Where StopsList.jsx should place this vehicle: after the last stop
  * whose time has passed, else before the next one (mirrors BMTC's
  * matchGtfsRtVehicles — see functions/api/bmtc/vehicles.js). Stop ids are
- * used as-is; no translation needed (see tricity-rt.js). */
+ * used as-is; no translation needed (see chandigarh-tricity-rt.js). */
 function resolveStopPlacement(tripUpdate, nowSec) {
   const placement = { last: null, current: null, next: null, lastLocationId: null, currentLocationId: null, nextLocationId: null };
   if (!tripUpdate) return placement;

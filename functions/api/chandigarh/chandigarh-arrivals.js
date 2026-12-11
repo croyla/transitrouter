@@ -6,7 +6,7 @@
  * `no` is the public route number; `destination` is the last stop of the
  * TripUpdate's remaining stop_time_updates.
  */
-import STATIONS from '../../../data/tricity/stops.min.json';
+import STATIONS from '../../../data/chandigarh/stops.min.json';
 
 const MAX_MS = 90 * 60 * 1000;
 
