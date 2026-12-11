@@ -198,7 +198,28 @@ export const CITY_CONFIGS = {
         upperLong: 73.16,
         minZoom: 8,
       },
-    }
+    },
+    liveArrivals: {
+      enabled: true,
+      apiPath: '/api/mumbai/arrivals',
+    },
+    liveVehicles: {
+      enabled: true,
+      apiPath: '/api/mumbai/vehicles',
+    },
+    stopRoutes: {
+      enabled: true,
+      apiPath: '/api/mumbai/stop-routes',
+    },
+    stopVehicles: {
+      enabled: true,
+      apiPath: '/api/mumbai/stop-vehicles',
+    },
+    vehicleLookup: {
+      enabled: true,
+      apiPath: '/api/mumbai/vehicle',
+    },
+    maxArrivalTime: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
   },
   hublidharwad: {
     city: {
