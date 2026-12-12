@@ -1841,6 +1841,7 @@ a.service-tag:hover {
   font-style: italic;
 }
 .service-tag-toggle {
+  display: block;
   margin: 0 0 4px;
   padding: 3px 7px;
   border: 2px dashed #55dd3366;

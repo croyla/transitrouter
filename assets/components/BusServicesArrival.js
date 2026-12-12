@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   useEffect,
+  useLayoutEffect,
   useCallback,
   useMemo,
 } from 'preact/hooks';
@@ -63,12 +64,37 @@ export default function BusServicesArrival({
     useState(false);
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
   useEffect(() => setExpandedGroups(new Set()), [id]);
-  const toggleGroupExpanded = (groupKey) =>
+  const pendingToggleScroll = useRef(null);
+  const toggleGroupExpanded = (groupKey, button) => {
+    const scroller = button.closest('[overflow-y]');
+    if (scroller) {
+      pendingToggleScroll.current = {
+        scroller,
+        button,
+        scrollTop: scroller.scrollTop,
+        buttonTop: button.getBoundingClientRect().top,
+        isCollapsing: expandedGroups.has(groupKey),
+      };
+    }
     setExpandedGroups((prev) => {
       const next = new Set(prev);
       if (!next.delete(groupKey)) next.add(groupKey);
       return next;
     });
+  };
+  // Expanding keeps the panel's scroll position as-is; collapsing keeps the
+  // toggle button where it was on screen, so the routes above it stay in view
+  // instead of the panel jumping to content far below.
+  useLayoutEffect(() => {
+    const pending = pendingToggleScroll.current;
+    if (!pending) return;
+    pendingToggleScroll.current = null;
+    const { scroller, button, scrollTop, buttonTop, isCollapsing } = pending;
+    scroller.scrollTop =
+      isCollapsing && button.isConnected
+        ? scroller.scrollTop + button.getBoundingClientRect().top - buttonTop
+        : scrollTop;
+  }, [expandedGroups]);
   const route = getRoute();
   const isAllMode = route.city === 'all';
   const resolvedCity = cityCode ?? route.city;
@@ -165,6 +191,25 @@ export default function BusServicesArrival({
     });
     return result;
   }, [scheduleData, staticFallback, id, stops, etaMinute]);
+
+  // Daily trips through this stop, keyed by route and by route + direction.
+  const tripCounts = useMemo(() => {
+    const counts = new Map();
+    const add = (key, count) => counts.set(key, (counts.get(key) || 0) + count);
+    scheduleData?.services?.forEach((s) => {
+      const count = s.trip_count ?? s.trips?.length ?? 0;
+      add(s.no, count);
+      add(directionKey(s.no, getName(s.destination) || s.destination), count);
+    });
+    return counts;
+  }, [scheduleData, stops]);
+  const getTripCount = (service, destName) =>
+    tripCounts.get(destName ? directionKey(service, destName) : service) ??
+    tripCounts.get(service) ??
+    0;
+  const byFrequencyThenNumber = (a, b) =>
+    getTripCount(b.service, b.destName) - getTripCount(a.service, a.destName) ||
+    sortServices(a.service, b.service);
 
   // ETA for a route: live tracking ETA when available, otherwise a schedule ETA.
   // `destName` limits to one direction; without it (stops lacking destination
@@ -576,8 +621,8 @@ export default function BusServicesArrival({
   };
 
   // Renders a list of service tags, given { service, eta }. Routes with a live
-  // ETA come first (soonest first), then schedule ETAs, then the rest.
-  // Lists longer than COLLAPSED_ROUTE_LIMIT show only the soonest routes until
+  // ETA come first (soonest first), then schedule ETAs, then the rest (most
+  // frequent first). Lists longer than COLLAPSED_ROUTE_LIMIT show only the soonest routes until
   // the group (identified by groupKey) is expanded.
   const renderServiceTags = (entries, groupKey) => {
     const sortedEntries = [...entries].sort((a, b) => {
@@ -588,7 +633,7 @@ export default function BusServicesArrival({
         rb = rank(eb);
       if (ra !== rb) return ra - rb;
       if (ea && eb) return ea.ms - eb.ms;
-      return sortServices(a.service, b.service);
+      return byFrequencyThenNumber(a, b);
     });
     const hiddenCount = sortedEntries.length - COLLAPSED_ROUTE_LIMIT;
     const isExpanded = expandedGroups.has(groupKey);
@@ -621,7 +666,7 @@ export default function BusServicesArrival({
             type="button"
             class="service-tag-toggle"
             aria-expanded={isExpanded}
-            onClick={() => toggleGroupExpanded(groupKey)}
+            onClick={(e) => toggleGroupExpanded(groupKey, e.currentTarget)}
           >
             {isExpanded ? 'Show less' : `Show ${hiddenCount} more`}
           </button>
@@ -639,6 +684,7 @@ export default function BusServicesArrival({
       {renderServiceTags(
         dest.services.map(({ service, destName }) => ({
           service,
+          destName,
           eta: getServiceETA(service, destName),
         })),
         `${bucket}:${dest.id}`,
@@ -647,10 +693,13 @@ export default function BusServicesArrival({
   );
 
   // Helper component to render a service list (for fallback when no destination groups)
-  const renderServiceList = (serviceList) => (
+  const renderServiceList = (
+    serviceList,
+    compare = (a, b) => sortServices(a.service, b.service),
+  ) => (
     <p class={`services-list ${isLoading ? 'loading' : ''}`}>
       {[...serviceList]
-        .sort((a, b) => sortServices(a.service, b.service))
+        .sort(compare)
         .map(({ service }) => (
         <>
           <a
@@ -754,7 +803,10 @@ export default function BusServicesArrival({
 
               {groupedByDestination.noETAServices.length > 0 && (
                 <div class="service-arrival-group">
-                  {renderServiceList(groupedByDestination.noETAServices)}
+                  {renderServiceList(
+                    groupedByDestination.noETAServices,
+                    byFrequencyThenNumber,
+                  )}
                 </div>
               )}
             </>
