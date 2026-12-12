@@ -1824,6 +1824,29 @@ a.service-tag:hover {
   color: #aaa;
   font-style: italic;
 }
+.service-tag-toggle {
+  margin: 0 0 4px;
+  padding: 3px 7px;
+  border: 2px dashed #55dd3366;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--tag-green-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.service-tag-toggle:hover {
+  background-color: var(--tag-green-bg);
+  border-style: solid;
+}
+.service-tag-toggle:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 1px;
+}
 
 .stop-tag {
   display: inline-block;
@@ -3546,6 +3569,13 @@ html.dark {
   }
   .service-tag span.scheduled-eta {
     color: #666;
+  }
+  .service-tag-toggle {
+    border-color: rgba(85, 221, 51, 0.3);
+    color: var(--accent-green);
+  }
+  .service-tag-toggle:hover {
+    background-color: rgba(85, 221, 51, 0.1);
   }
   .service-tag span.close:hover {
     color: var(--accent-pink);

@@ -22,6 +22,8 @@ import { scheduleETAByRoute } from '../utils/scheduleArrivals';
 
 import ArrivalTimeText from './ArrivalTimeText';
 
+const COLLAPSED_ROUTE_LIMIT = 10;
+
 export default function BusServicesArrival({
   services,
   id,
@@ -51,6 +53,14 @@ export default function BusServicesArrival({
   const [oneServiceHasMultipleDirections, setOneServiceHasMultipleDirections] =
     useState(false);
   const [scheduleData, setScheduleData] = useState(null);
+  const [expandedGroups, setExpandedGroups] = useState(() => new Set());
+  useEffect(() => setExpandedGroups(new Set()), [id]);
+  const toggleGroupExpanded = (groupKey) =>
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(groupKey)) next.add(groupKey);
+      return next;
+    });
   const route = getRoute();
   const isAllMode = route.city === 'all';
   const resolvedCity = cityCode ?? route.city;
@@ -441,23 +451,31 @@ export default function BusServicesArrival({
 
   // Renders a list of service tags. Routes with a live ETA come first (soonest
   // first), then origin-stop routes shown with their schedule ETA, then the rest.
-  const renderServiceTags = (serviceList) => (
-    <p
-      class={`services-list ${isLoading ? 'loading' : ''}`}
-      style={{ marginTop: '4px' }}
-    >
-      {[...serviceList]
-        .sort((a, b) => {
-          const ea = getServiceETA(a),
-            eb = getServiceETA(b);
-          const rank = (e) => (e ? (e.scheduled ? 1 : 0) : 2);
-          const ra = rank(ea),
-            rb = rank(eb);
-          if (ra !== rb) return ra - rb;
-          if (ea && eb) return ea.ms - eb.ms;
-          return sortServices(a, b);
-        })
-        .map((service) => (
+  // Lists longer than COLLAPSED_ROUTE_LIMIT show only the soonest routes until
+  // the group (identified by groupKey) is expanded.
+  const renderServiceTags = (serviceList, groupKey) => {
+    const sortedServices = [...serviceList].sort((a, b) => {
+      const ea = getServiceETA(a),
+        eb = getServiceETA(b);
+      const rank = (e) => (e ? (e.scheduled ? 1 : 0) : 2);
+      const ra = rank(ea),
+        rb = rank(eb);
+      if (ra !== rb) return ra - rb;
+      if (ea && eb) return ea.ms - eb.ms;
+      return sortServices(a, b);
+    });
+    const hiddenCount = sortedServices.length - COLLAPSED_ROUTE_LIMIT;
+    const isExpanded = expandedGroups.has(groupKey);
+    const visibleServices = isExpanded
+      ? sortedServices
+      : sortedServices.slice(0, COLLAPSED_ROUTE_LIMIT);
+
+    return (
+      <p
+        class={`services-list ${isLoading ? 'loading' : ''}`}
+        style={{ marginTop: '4px' }}
+      >
+        {visibleServices.map((service) => (
           <>
             <a
               href={makeServiceHref(service)}
@@ -472,16 +490,27 @@ export default function BusServicesArrival({
             </a>{' '}
           </>
         ))}
-    </p>
-  );
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            class="service-tag-toggle"
+            aria-expanded={isExpanded}
+            onClick={() => toggleGroupExpanded(groupKey)}
+          >
+            {isExpanded ? 'Show less' : `Show ${hiddenCount} more`}
+          </button>
+        )}
+      </p>
+    );
+  };
 
   // Helper component to render a destination group (terminal destination header + routes)
-  const renderDestinationGroup = (dest) => (
+  const renderDestinationGroup = (dest, bucket) => (
     <div key={dest.id} class="service-destination-group">
       <p class="service-destination-info">
         <strong>{dest.name}</strong>
       </p>
-      {renderServiceTags(dest.services)}
+      {renderServiceTags(dest.services, `${bucket}:${dest.id}`)}
     </div>
   );
 
@@ -513,7 +542,7 @@ export default function BusServicesArrival({
         // Filter active: group routes by the downstream stop name that matched
         matchingStopGroups && matchingStopGroups.length > 0 ? (
           (() => {
-            const renderDestGroup = (stopName, services) => (
+            const renderDestGroup = (stopName, services, bucket) => (
               <div class="service-destination-group">
                 <p class="service-destination-info">
                   <strong
@@ -523,7 +552,7 @@ export default function BusServicesArrival({
                     {stopName}
                   </strong>
                 </p>
-                {renderServiceTags(services)}
+                {renderServiceTags(services, `filter-${bucket}:${stopName}`)}
               </div>
             );
             return (
@@ -531,13 +560,13 @@ export default function BusServicesArrival({
                 {matchingStopGroups.map(({ stopName, services: svc }) => {
                   const withETA = svc.filter((s) => servicesArrivals[s]);
                   return withETA.length > 0
-                    ? renderDestGroup(stopName, withETA)
+                    ? renderDestGroup(stopName, withETA, 'withETA')
                     : null;
                 })}
                 {matchingStopGroups.map(({ stopName, services: svc }) => {
                   const withoutETA = svc.filter((s) => !servicesArrivals[s]);
                   return withoutETA.length > 0
-                    ? renderDestGroup(stopName, withoutETA)
+                    ? renderDestGroup(stopName, withoutETA, 'withoutETA')
                     : null;
                 })}
               </div>
@@ -554,7 +583,7 @@ export default function BusServicesArrival({
               {groupedByDestination.withinWindowDestinations.length > 0 && (
                 <div class="service-arrival-group">
                   {groupedByDestination.withinWindowDestinations.map((dest) =>
-                    renderDestinationGroup(dest),
+                    renderDestinationGroup(dest, 'withinWindow'),
                   )}
                 </div>
               )}
@@ -562,7 +591,7 @@ export default function BusServicesArrival({
               {groupedByDestination.beyondWindowDestinations.length > 0 && (
                 <div class="service-arrival-group">
                   {groupedByDestination.beyondWindowDestinations.map((dest) =>
-                    renderDestinationGroup(dest),
+                    renderDestinationGroup(dest, 'beyondWindow'),
                   )}
                 </div>
               )}
@@ -570,7 +599,7 @@ export default function BusServicesArrival({
               {groupedByDestination.noETADestinations.length > 0 && (
                 <div class="service-arrival-group">
                   {groupedByDestination.noETADestinations.map((dest) =>
-                    renderDestinationGroup(dest),
+                    renderDestinationGroup(dest, 'noETA'),
                   )}
                 </div>
               )}
